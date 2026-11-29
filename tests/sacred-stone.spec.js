@@ -84,7 +84,7 @@ test('certificate requires full journey, not a menu jump',async({page})=>{
  await expect(page.locator('#certificate-link')).toHaveAttribute('aria-disabled','true');
  await page.goto('/certificate.html');
  await expect(page.locator('#locked-certificate')).toBeVisible();
- await page.goto('/?v=11.3',{waitUntil:'domcontentloaded'});
+ await page.goto('/?v=11.5',{waitUntil:'domcontentloaded'});
  await page.evaluate(async()=>{for(let y=0;y<document.documentElement.scrollHeight;y+=Math.max(100,innerHeight*1.2)){window.scrollTo(0,y);await new Promise(requestAnimationFrame);}window.scrollTo(0,document.documentElement.scrollHeight);await new Promise(requestAnimationFrame);});
  await expect(page.locator('#certificate-link')).toHaveAttribute('aria-disabled','false',{timeout:10000});
  await expect(page.locator('#certificate-percent')).toHaveText('100%');
@@ -107,4 +107,30 @@ test('above 70 percent can finish early only after confirmation',async({page})=>
  await page.locator('#certificate-link').click();
  await page.locator('#finish-confirm').click();
  await expect(page.locator('#name')).toBeVisible();
+});
+
+test('logo has transparent corners and loads in the header',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto('/?v=11.5',{waitUntil:'domcontentloaded'});
+ const logo=page.locator('header .brand img');
+ await expect(logo).toBeVisible();
+ await expect.poll(()=>logo.evaluate(e=>e.complete&&e.naturalWidth>0)).toBeTruthy();
+ await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href','assets/sacred-stone-round.svg');
+ const pixels=await logo.evaluate(img=>{const c=document.createElement('canvas');c.width=c.height=96;const ctx=c.getContext('2d');ctx.drawImage(img,0,0,96,96);return [ctx.getImageData(0,0,1,1).data[3],ctx.getImageData(48,48,1,1).data[3]];});
+ expect(pixels).toEqual([0,255]);
+});
+test('monument filter, details, glossary and quiz',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto('/#monuments',{waitUntil:'domcontentloaded'});
+ await page.locator('#tabs [data-site="Badami"]').click();
+ await page.locator('#search').fill('Cave 3');
+ await expect(page.locator('#cards article')).toHaveCount(1);
+ await page.locator('#cards [data-mon]').click();
+ await expect(page.locator('#detail')).toBeVisible();
+ await page.locator('#detail .close').click();
+ await expect(page.locator('#detail')).toBeHidden();
+ await page.locator('#term-search').fill('Garbhagriha');
+ await expect(page.locator('#dictionary article')).toHaveCount(1);
+ await page.locator('[data-q="0"][data-a="2"]').click();
+ await expect(page.locator('#answer-0')).toHaveText('Correct.');
 });
