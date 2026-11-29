@@ -79,12 +79,16 @@ test('finale, sources and certificate wording',async({page})=>{
 test('certificate requires full journey, not a menu jump',async({page})=>{
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.goto('/#certificate',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('#certificate-menu')).toBeVisible();
+ await expect(page.locator('#certificate-percent')).not.toHaveText('100%');
  await expect(page.locator('#certificate-link')).toHaveAttribute('aria-disabled','true');
  await page.goto('/certificate.html');
  await expect(page.locator('#locked-certificate')).toBeVisible();
- await page.goto('/#home',{waitUntil:'domcontentloaded'});
- await page.evaluate(async()=>{for(let y=0;y<document.documentElement.scrollHeight;y+=Math.max(100,innerHeight*.34)){window.scrollTo(0,y);await new Promise(requestAnimationFrame);}});
+ await page.goto('/?v=11.3',{waitUntil:'domcontentloaded'});
+ await page.evaluate(async()=>{for(let y=0;y<document.documentElement.scrollHeight;y+=Math.max(100,innerHeight*1.2)){window.scrollTo(0,y);await new Promise(requestAnimationFrame);}window.scrollTo(0,document.documentElement.scrollHeight);await new Promise(requestAnimationFrame);});
  await expect(page.locator('#certificate-link')).toHaveAttribute('aria-disabled','false',{timeout:10000});
+ await expect(page.locator('#certificate-percent')).toHaveText('100%');
+ await page.reload();await expect(page.locator('#certificate-percent')).toHaveText('100%');
  await page.goto('/certificate.html');
  await expect(page.locator('#name')).toBeVisible();
 });
