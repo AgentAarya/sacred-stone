@@ -92,3 +92,19 @@ test('certificate requires full journey, not a menu jump',async({page})=>{
  await page.goto('/certificate.html');
  await expect(page.locator('#name')).toBeVisible();
 });
+
+test('above 70 percent can finish early only after confirmation',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto('/#home',{waitUntil:'domcontentloaded'});
+ await page.evaluate(()=>{const counts={home:1,intro:1,build:5,caves:4,monuments:6,museum:4,quiz:2,finale:1,references:1};const keys=[...document.querySelectorAll('#home,#intro,.chapter,#build,#caves,#monuments,#museum,#quiz,#finale,#references')].flatMap(el=>Array.from({length:counts[el.id]||1},(_,i)=>el.id+':'+i));localStorage.setItem('sacred-stone-progress-v2',JSON.stringify(keys.slice(0,Math.ceil(keys.length*.76))));});
+ await page.goto('/?v=11.4#certificate',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('#certificate-link')).toHaveAttribute('aria-disabled','false');
+ await page.locator('#certificate-link').click();
+ await expect(page.locator('#finish-journey')).toBeVisible();
+ await page.locator('#finish-continue').click();
+ await expect(page.locator('#finish-journey')).toBeHidden();
+ expect(await page.evaluate(()=>localStorage.getItem('sacred-stone-early-claim-v1'))).toBeNull();
+ await page.locator('#certificate-link').click();
+ await page.locator('#finish-confirm').click();
+ await expect(page.locator('#name')).toBeVisible();
+});
