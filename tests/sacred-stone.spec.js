@@ -45,6 +45,7 @@ for(const lab of [{id:'build',range:'build-range',max:9},{id:'caves',range:'cave
  });
 }
 test('certificate personalized SVG and PNG downloads',async({page},info)=>{
+ await page.addInitScript(()=>localStorage.setItem('sacred-stone-completed-v1','yes'));
  await page.goto('/certificate.html',{waitUntil:'domcontentloaded'});
  await page.locator('#name').fill('Sacred Stone Test');
  await page.getByRole('button',{name:'Create certificate'}).click();
@@ -58,6 +59,7 @@ test('certificate personalized SVG and PNG downloads',async({page},info)=>{
 });
 test('visual regression: certificate layout',async({page})=>{
  await page.clock.setFixedTime(new Date('2026-11-29T12:00:00Z'));
+ await page.addInitScript(()=>localStorage.setItem('sacred-stone-completed-v1','yes'));
  await page.goto('/certificate.html',{waitUntil:'domcontentloaded'});
  await page.locator('#name').fill('Sacred Stone Test');
  await page.getByRole('button',{name:'Create certificate'}).click();
@@ -68,7 +70,21 @@ test('finale, sources and certificate wording',async({page})=>{
  await page.goto('/#finale',{waitUntil:'domcontentloaded'});
  expect(await page.evaluate(()=>Boolean(document.querySelector('#certificate').compareDocumentPosition(document.querySelector('#references'))&Node.DOCUMENT_POSITION_FOLLOWING))).toBeTruthy();
  await expect(page.locator('footer')).toContainText('School project');
+ await page.addInitScript(()=>localStorage.setItem('sacred-stone-completed-v1','yes'));
  await page.goto('/certificate.html');
  await expect(page.locator('body')).not.toContainText('Not an official qualification');
  await expect(page.locator('body')).not.toContainText('Your name stays on your device');
+});
+
+test('certificate requires full journey, not a menu jump',async({page})=>{
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await page.goto('/#certificate',{waitUntil:'domcontentloaded'});
+ await expect(page.locator('#certificate-link')).toHaveAttribute('aria-disabled','true');
+ await page.goto('/certificate.html');
+ await expect(page.locator('#locked-certificate')).toBeVisible();
+ await page.goto('/#home',{waitUntil:'domcontentloaded'});
+ await page.evaluate(async()=>{for(let y=0;y<document.documentElement.scrollHeight;y+=Math.max(100,innerHeight*.34)){window.scrollTo(0,y);await new Promise(requestAnimationFrame);}});
+ await expect(page.locator('#certificate-link')).toHaveAttribute('aria-disabled','false',{timeout:10000});
+ await page.goto('/certificate.html');
+ await expect(page.locator('#name')).toBeVisible();
 });
