@@ -1,0 +1,11 @@
+{
+  "name": "sacred-stone-qa",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:baseline": "playwright test --update-snapshots"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.51.1"
+  }
+}
