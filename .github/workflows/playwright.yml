@@ -22,7 +22,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: tests/sacred-stone.spec.js-snapshots
-          key: sacred-stone-visual-v1
+          key: sacred-stone-visual-v2
       - name: Browser tests
         run: |
           if [ "${{ steps.baseline.outputs.cache-hit }}" = "true" ]; then

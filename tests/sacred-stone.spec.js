@@ -3,6 +3,9 @@ test('intro plays and unlocks',async({page},info)=>{
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('/',{waitUntil:'domcontentloaded'});
  await expect(page.locator('#skip-intro')).toBeVisible();
+ await expect.poll(()=>page.locator('#temple-intro-image').evaluate(img=>img.complete&&img.naturalWidth>0)).toBeTruthy();
+ await expect(page.locator('#entrance svg, #entrance canvas, #intro-photo')).toHaveCount(0);
+ await expect(page.locator('.intro-ai-label')).toHaveText('AI-generated illustration');
  await page.screenshot({path:info.outputPath('intro.png')});
  await expect(page.locator('#entrance')).toBeHidden({timeout:15000});
  await expect(page.locator('#home h1')).toBeVisible();
@@ -54,9 +57,18 @@ test('certificate personalized SVG and PNG downloads',async({page},info)=>{
  }
 });
 test('visual regression: certificate layout',async({page})=>{
+ await page.clock.setFixedTime(new Date('2026-11-29T12:00:00Z'));
  await page.goto('/certificate.html',{waitUntil:'domcontentloaded'});
  await page.locator('#name').fill('Sacred Stone Test');
  await page.getByRole('button',{name:'Create certificate'}).click();
  await expect(page.locator('#vector')).toBeEnabled();
  await expect(page).toHaveScreenshot('certificate-layout.png',{animations:'disabled',maxDiffPixelRatio:.015});
+});
+test('finale, sources and certificate wording',async({page})=>{
+ await page.goto('/#finale',{waitUntil:'domcontentloaded'});
+ expect(await page.evaluate(()=>Boolean(document.querySelector('#certificate').compareDocumentPosition(document.querySelector('#references'))&Node.DOCUMENT_POSITION_FOLLOWING))).toBeTruthy();
+ await expect(page.locator('footer')).toContainText('School project');
+ await page.goto('/certificate.html');
+ await expect(page.locator('body')).not.toContainText('Not an official qualification');
+ await expect(page.locator('body')).not.toContainText('Your name stays on your device');
 });
